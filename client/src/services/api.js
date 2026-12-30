@@ -1,6 +1,25 @@
-const API_BASE = '/api';
+const rawApiUrl = (import.meta.env.VITE_API_URL || '').trim();
 
-async function fetchWithTimeout(url, options = {}, timeoutMs = 50000) {
+/**
+ * Normalizes VITE_API_URL so all of these work seamlessly:
+ * - "" (local dev via Vite proxy)         -> API_BASE = "/api"
+ * - "https://eventsia.vercel.app"         -> API_BASE = "https://eventsia.vercel.app/api"
+ * - "https://eventsia.vercel.app/"        -> API_BASE = "https://eventsia.vercel.app/api"
+ * - "https://eventsia.vercel.app/api"     -> API_BASE = "https://eventsia.vercel.app/api"
+ */
+function resolveApiBase(url) {
+  if (!url) return '/api';
+  const trimmed = url.replace(/\/+$/, '');
+  return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
+}
+
+export const API_BASE = resolveApiBase(rawApiUrl);
+export const API_DISPLAY_HOST = rawApiUrl
+  ? rawApiUrl.replace(/\/+$/, '').replace(/\/api$/, '')
+  : 'localhost:5000 (Vite proxy)';
+export const IS_REMOTE_BACKEND = Boolean(rawApiUrl);
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 55000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -16,9 +35,10 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 50000) {
       timeoutErr.code = 'TIMEOUT';
       throw timeoutErr;
     }
-    const networkErr = new Error(
-      'Could not connect to the Evencia backend server. Make sure the backend is running on port 5000.'
-    );
+    const hint = IS_REMOTE_BACKEND
+      ? `Could not connect to the Evencia backend at ${API_DISPLAY_HOST}. Check that the backend is deployed and allows this frontend origin via CORS.`
+      : 'Could not connect to the Evencia backend server. Make sure the backend is running on port 5000.';
+    const networkErr = new Error(hint);
     networkErr.code = 'NETWORK_ERROR';
     throw networkErr;
   } finally {
@@ -28,7 +48,7 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 50000) {
 
 export async function checkBackendHealth() {
   try {
-    const response = await fetchWithTimeout(`${API_BASE}/health`, { method: 'GET' }, 8000);
+    const response = await fetchWithTimeout(`${API_BASE}/health`, { method: 'GET' }, 10000);
     if (!response.ok) {
       return { reachable: false, configured: false, error: 'Backend returned an error.' };
     }

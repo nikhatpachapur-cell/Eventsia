@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, RefreshCw } from 'lucide-react';
+import { API_DISPLAY_HOST } from '../services/api.js';
 
 const CURRENCIES = [
   { code: 'INR', label: 'INR (₹) — Indian Rupee' },
@@ -82,7 +83,7 @@ export function SettingsModal({
           <div className="status-detail-box">
             <div>
               <strong>Server:</strong>{' '}
-              {backendStatus.reachable ? 'Connected (localhost:5000)' : 'Not reachable'}
+              {backendStatus.reachable ? `Connected (${API_DISPLAY_HOST})` : 'Not reachable'}
             </div>
             <div>
               <strong>API Key:</strong>{' '}

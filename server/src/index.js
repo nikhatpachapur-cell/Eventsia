@@ -206,10 +206,16 @@ app.use((err, _req, res, _next) => {
   });
 });
 
-app.listen(config.port, () => {
-  const statusLabel = config.hasApiKey
-    ? `Gemini configured (model: ${config.model})`
-    : 'Gemini API key NOT configured yet (set GEMINI_API_KEY in .env)';
-  console.log(`\n✨ Evencia backend running on http://localhost:${config.port}`);
-  console.log(`   Status: ${statusLabel}\n`);
-});
+if (process.env.VERCEL) {
+  console.log('✨ Evencia backend running on Vercel');
+} else {
+  app.listen(config.port, () => {
+    const statusLabel = config.hasApiKey
+      ? `Gemini configured (model: ${config.model})`
+      : 'Gemini API key NOT configured yet (set GEMINI_API_KEY in .env)';
+    console.log(`\n✨ Evencia backend running on http://localhost:${config.port}`);
+    console.log(`   Status: ${statusLabel}\n`);
+  });
+}
+
+export default app;
