@@ -8,6 +8,7 @@ import { calculateBudget, calculateReadiness } from './eventMath.js';
 import { sanitizeAttachment } from './uploadParser.js';
 
 const app = express();
+app.set('trust proxy', 1);
 const config = getConfig();
 
 app.use(
