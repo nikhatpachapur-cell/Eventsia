@@ -77,6 +77,6 @@ export function getConfig() {
     clientOrigins,
     maxHistoryMessages: 16,
     maxMessageLength: 4000,
-    requestTimeoutMs: 25000,
+    requestTimeoutMs: 60000,
   };
 }
